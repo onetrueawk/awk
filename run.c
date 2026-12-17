@@ -982,6 +982,7 @@ Cell *substr(Node **a, int nnn)		/* substr(a[0], a[1], a[2]) */
 	int mb, nb;
 	char *s;
 	int temp;
+	Awkfloat v;
 	Cell *x, *y, *z = NULL;
 
 	x = execute(a[0]);
@@ -1000,20 +1001,25 @@ Cell *substr(Node **a, int nnn)		/* substr(a[0], a[1], a[2]) */
 		setsval(x, "");
 		return(x);
 	}
-	m = (int) getfval(y);
-	if (m <= 0)
+	/* clamp in floating point first: converting an out of range double to int is undefined */
+	v = getfval(y);
+	if (!(v > 1))		/* also true for NaN */
 		m = 1;
-	else if (m > k)
+	else if (v > k)
 		m = k;
+	else
+		m = (int) v;
 	tempfree(y);
 	if (a[2] != NULL) {
-		n = (int) getfval(z);
+		v = getfval(z);
 		tempfree(z);
+		if (!(v > 0))	/* also true for NaN */
+			n = 0;
+		else if (v > k - m)
+			n = k - m;
+		else
+			n = (int) v;
 	} else
-		n = k - 1;
-	if (n < 0)
-		n = 0;
-	else if (n > k - m)
 		n = k - m;
 	/* m is start, n is length from there */
 	DPRINTF("substr: m=%d, n=%d, s=%s\n", m, n, s);
