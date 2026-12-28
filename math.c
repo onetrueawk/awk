@@ -72,7 +72,13 @@ static double errcheck(double x, const char *s)
 double exp_errcheck(double x)
 {
 	errclear();
-	return errcheck(exp(x), "exp");
+	x = exp(x);
+	/* On underflow keep the rounded result, even if it is zero. */
+	if (x == 0 || fpclassify(x) == FP_SUBNORMAL) {
+		errno = 0;
+		return x;
+	}
+	return errcheck(x, "exp");
 }
 
 double log_errcheck(double x)
