@@ -14,6 +14,10 @@ $awk 'BEGIN {
 echo '3.14159 0.000 0.000 3.14159 10.000' >foo2
 diff foo1 foo2 || echo 'BAD: T.builtin (sin/cos)'
 
+$awk 'BEGIN { print exp(-900), (exp(-710) < 1e-300) }' >foo1 2>&1
+echo '0 1' >foo2
+diff foo1 foo2 || echo 'BAD: T.builtin (exp underflow)'
+
 $awk 'BEGIN {
 	s = srand(1)	# set a real random start
 	for (i = 1; i <= 10; i++)
