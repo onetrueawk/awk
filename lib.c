@@ -236,15 +236,6 @@ int readrec(char **pbuf, int *pbufsize, FILE *inf, bool newflag)	/* read one rec
 	} else if (*rs && rs[1]) {
 		bool found;
 
-		/*
-		 * At EOF leave buf alone. It may be the current record,
-		 * which END and a failed getline must still see in $0.
-		 */
-		if ((c = getc(inf)) == EOF && !ferror(inf))
-			return false;
-		ungetc(c, inf);
-
-		memset(buf, 0, bufsize);
 		fa *pfa = makedfa(rs, 1);
 		if (newflag)
 			found = fnematch(pfa, inf, &buf, &bufsize, recsize);
