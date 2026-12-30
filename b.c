@@ -1286,7 +1286,6 @@ rescan:
 
 	if ((n = u8_rune(&rlxval, (const char *) prestr)) > 1) {
 		prestr += n;
-		starttok = prestr;
 		return CHAR;
 	}
 
