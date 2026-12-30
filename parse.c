@@ -226,16 +226,12 @@ Node *linkum(Node *a, Node *b)
 	else if (b == NULL)
 		return(a);
 
-	if (prev_head == a) {
-		prev_tail->nnext = b;
-		prev_tail = b;
-	} else {
-		for (c = a; c->nnext != NULL; c = c->nnext)
-			;
-		c->nnext = b;
-		prev_head = a;
-		prev_tail = b;
-	}
+	/* b can be a list too: the statements of a block within a block */
+	for (c = prev_head == a ? prev_tail : a; c->nnext != NULL; c = c->nnext)
+		;
+	c->nnext = b;
+	prev_head = a;
+	prev_tail = b;
 	return(a);
 }
 
